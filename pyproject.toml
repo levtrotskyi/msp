@@ -21,16 +21,16 @@ msp-proxy = "msp_async.proxy:main"
 
 [project.optional-dependencies]
 test = [
-    "pytest>=8",
-    "pytest-asyncio>=0.23",
-    "pytest-gremlins>=0.1",
+    "pytest>=9",
+    "pytest-asyncio>=1.4",
+    "pytest-gremlins>=1.11",
 ]
 
 [tool.hatch.version]
 source = "vcs"
 
-[tool.hatch.version.raw-options]
-root = ".."
+# [tool.hatch.version.raw-options]
+# root = ".."
 
 [tool.hatch.build.hooks.vcs]
 version-file = "msp_async/_version.py"

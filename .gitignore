@@ -3,5 +3,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 msp_async/_version.py
-.coverage
-
+coverage/
+.coverage*
+.gremlins_cache/
+.gremlins_cache/
