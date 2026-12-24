@@ -136,11 +136,14 @@ compatibility codecs. Commands may be enum names, decimal numbers, or `0x`-prefi
 the serial port is auto-detected when omitted.
 
 ```console
+msp-query --list
 msp-query MSP_API_VERSION /dev/ttyACM0
 python -m msp_async.query MSP2_GET_TEXT -p "01" --hex
 ```
 
-Use `--baud` and `--timeout` to override the 115200 baud and two-second
+Use `--list` to see known MSP and MSP v2 command names, hexadecimal IDs, and
+brief descriptions without connecting to a device. Use `--baud` and `--timeout`
+to override the 115200 baud and two-second
 defaults. The utility clears the serial input buffer before sending its request.
 
 ## Traffic proxy
