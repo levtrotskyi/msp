@@ -65,8 +65,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run an MSP command on an MSP peer")
     parser.add_argument(
         "command",
+        nargs="?",
         type=parse_command,
         help="command name or number (decimal or 0x-prefixed)",
+    )
+    parser.add_argument(
+        "--list", action="store_true", help="list known MSP commands with brief descriptions"
     )
     parser.add_argument(
         "port", nargs="?", help="USB serial port (auto-detected if omitted)"
@@ -151,7 +155,20 @@ async def async_main(
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the one-shot query CLI."""
 
-    asyncio.run(async_main(build_parser().parse_args(argv)))
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.list:
+        if args.command is not None:
+            parser.error("--list cannot be combined with a command")
+        enums = (MSPCmd, MSP2Cmd)
+        width = max(len(name) for enum in enums for name in enum.__members__)
+        for enum in enums:
+            for name, member in enum.__members__.items():
+                print(f"{name:<{width}}  0x{member.value:04X}  {member.description}")
+        return
+    if args.command is None:
+        parser.error("a command is required unless --list is used")
+    asyncio.run(async_main(args))
 
 
 if __name__ == "__main__":

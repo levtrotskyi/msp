@@ -5,10 +5,12 @@ from types import SimpleNamespace
 
 import pytest
 
+from msp_async.commands import MSP2Cmd, MSPCmd
 from msp_async.protocol import MSPDirection, MSPFrame, MSPVersion
 from msp_async.query import (
     async_main,
     build_parser,
+    main,
     parse_command,
     parse_payload,
     print_response,
@@ -154,6 +156,32 @@ def test_parser_defaults_match_bft_query_cli() -> None:
     assert args.baud == 115200
     assert args.timeout == 2.0
     assert args.hex is False
+
+
+def test_list_commands_without_opening_serial_port(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def fail_if_called() -> None:
+        pytest.fail("listing commands should not start a serial query")
+
+    monkeypatch.setattr("msp_async.query.usb_port", fail_if_called)
+    main(["--list"])
+    rows = [line.split(maxsplit=2) for line in capsys.readouterr().out.splitlines()]
+    assert {name: int(number, 16) for name, number, _ in rows} == {
+        name: member.value
+        for enum in (MSPCmd, MSP2Cmd)
+        for name, member in enum.__members__.items()
+    }
+    descriptions = {name: description for name, _, description in rows}
+    assert descriptions["MSP_API_VERSION"] == "Get the MSP API version"
+    assert descriptions["MSP2_GET_TEXT"] == "Get text"
+
+
+@pytest.mark.parametrize("argv", [[], ["--list", "MSP_PROTOCOL_VERSION"]])
+def test_main_rejects_invalid_command_usage(argv: list[str]) -> None:
+    with pytest.raises(SystemExit) as exc:
+        main(argv)
+    assert exc.value.code == 2
 
 
 def test_async_main_queries_and_prints_response() -> None:
