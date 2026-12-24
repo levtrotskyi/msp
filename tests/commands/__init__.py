@@ -1,0 +1,2 @@
+"""Command identifier tests."""
+
