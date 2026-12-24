@@ -1,0 +1,7 @@
+dist/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+msp_async/_version.py
+.coverage
+

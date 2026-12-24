@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling>=1.25", "hatch-vcs>=0.4"]
+build-backend = "hatchling.build"
+
+[project]
+name = "msp-async"
+dynamic = ["version"]
+description = "Asynchronous MultiWii Serial Protocol client"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "pyserial>=3.5",
+    "pyserial-asyncio>=0.6",
+    "PyYAML>=6.0",
+]
+
+[project.scripts]
+msp-query = "msp_async.query:main"
+msp-proxy = "msp_async.proxy:main"
+
+[project.optional-dependencies]
+test = [
+    "pytest>=8",
+    "pytest-asyncio>=0.23",
+    "pytest-gremlins>=0.1",
+]
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.version.raw-options]
+root = ".."
+
+[tool.hatch.build.hooks.vcs]
+version-file = "msp_async/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["msp_async"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.pytest-gremlins]
+paths = [
+    "msp_async/protocol",
+    "msp_async/session",
+    "msp_async/codecs",
+    "msp_async/query.py",
+    "msp_async/proxy.py",
+]
+exclude = ["**/__pycache__/**", "msp_async/_version.py"]
+cache = true
+workers = 2
+batch_size = 20
+report = ["console", "html", "json"]
